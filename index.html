@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>National Club Analytics | Executive Sports BI Dashboard</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- AmCharts 5 Library -->
+    <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/percent.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="loading-overlay">
+        <div class="loading-card">
+            <div class="spinner-ring"></div>
+            <h3>National Club Analytics</h3>
+            <p>Preparing interactive sports & financial intelligence...</p>
+        </div>
+    </div>
+
+    <div class="app-shell">
+        <!-- Top Navigation & Executive Header -->
+        <header class="hero-header">
+            <div class="hero-top">
+                <div class="brand-identity">
+                    <div class="brand-logo">
+                        <i class="fas fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <div class="badge-pill">
+                            <span class="pulse-dot"></span> EXECUTIVE BI SUITE • 2020–2025
+                        </div>
+                        <h1>National Club Performance & Financial Intelligence</h1>
+                        <p class="subtitle">Multi-branch athletic analytics, revenue trajectory, and competitive ranking benchmarks across 5 regional branches</p>
+                    </div>
+                </div>
+
+                <div class="header-utilities">
+                    <button id="themeToggle" class="utility-btn" title="Toggle Dark/Light Theme">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                        <span id="themeLabel">Dark Mode</span>
+                    </button>
+                    <button id="exportBtn" class="utility-btn primary-btn">
+                        <i class="fas fa-file-csv"></i>
+                        <span>Export CSV</span>
+                    </button>
+                    <button id="printBtn" class="utility-btn">
+                        <i class="fas fa-print"></i>
+                        <span>Print Report</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Filter Bar -->
+            <div class="filters-bar">
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label for="yearFilter"><i class="fas fa-calendar-check"></i> Fiscal Year</label>
+                        <select id="yearFilter" class="filter-select">
+                            <option value="all">All Years (2020–2025)</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="gameFilter"><i class="fas fa-medal"></i> Sport Discipline</label>
+                        <select id="gameFilter" class="filter-select">
+                            <option value="all">All Sports (6 Disciplines)</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="branchFilter"><i class="fas fa-location-dot"></i> Club Branch</label>
+                        <select id="branchFilter" class="filter-select">
+                            <option value="all">All Branches (5 Cities)</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button id="resetFilters" class="reset-btn">
+                            <i class="fas fa-rotate-left"></i> Reset Filters
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Filter Status & Quick Insights Bar -->
+                <div class="insights-strip">
+                    <div class="active-filters-tags" id="activeFilterPills">
+                        <!-- Populated dynamically -->
+                    </div>
+                    <div class="quick-insight-text" id="executiveSummaryText">
+                        <i class="fas fa-sparkles"></i>
+                        <span>Analyzing 180 records across 6 sports and 5 regional branches.</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 6 Executive KPI Cards -->
+        <section class="kpi-grid" id="statsContainer">
+            <!-- KPI 1: Total Revenue -->
+            <div class="kpi-card accent-blue">
+                <div class="kpi-card-top">
+                    <span class="kpi-title">Total Annual Revenue</span>
+                    <div class="kpi-icon"><i class="fas fa-sack-dollar"></i></div>
+                </div>
+                <div class="kpi-value" id="totalIncome">EGP 0</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="incomeSubtext"><i class="fas fa-arrow-trend-up"></i> +36.4% vs 2020</span>
+                    <span class="kpi-meta" id="avgMonthlyIncome">Monthly: EGP 0</span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Registered Athletes -->
+            <div class="kpi-card accent-emerald">
+                <div class="kpi-card-top">
+                    <span class="kpi-title">Cumulative Athletes</span>
+                    <div class="kpi-icon"><i class="fas fa-users"></i></div>
+                </div>
+                <div class="kpi-value" id="totalPlayers">0</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="playersSubtext"><i class="fas fa-user-plus"></i> Active Roster</span>
+                    <span class="kpi-meta" id="revenuePerPlayer">EGP 0 / athlete</span>
+                </div>
+            </div>
+
+            <!-- KPI 3: Overall Win Rate -->
+            <div class="kpi-card accent-amber">
+                <div class="kpi-card-top">
+                    <span class="kpi-title">Match Win Rate</span>
+                    <div class="kpi-icon"><i class="fas fa-trophy"></i></div>
+                </div>
+                <div class="kpi-value" id="overallWinRate">0%</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="matchesRecord">0W – 0L</span>
+                    <span class="kpi-meta" id="totalMatchesCount">0 Total Matches</span>
+                </div>
+            </div>
+
+            <!-- KPI 4: Top Ranked Sport -->
+            <div class="kpi-card accent-violet">
+                <div class="kpi-card-top">
+                    <span class="kpi-title">Best Ranked Discipline</span>
+                    <div class="kpi-icon"><i class="fas fa-ranking-star"></i></div>
+                </div>
+                <div class="kpi-value" id="bestRankedGame">N/A</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend neutral" id="bestRankBadge">Avg Rank #0</span>
+                    <span class="kpi-meta">National League</span>
+                </div>
+            </div>
+
+            <!-- KPI 5: Top Performing Branch -->
+            <div class="kpi-card accent-cyan">
+                <div class="kpi-card-top">
+                    <span class="kpi-title">Leading Club Branch</span>
+                    <div class="kpi-icon"><i class="fas fa-building-flag"></i></div>
+                </div>
+                <div class="kpi-value" id="topBranchName">Cairo</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="topBranchShare">0% of Revenue</span>
+                    <span class="kpi-meta" id="topBranchPlayers">0 Athletes</span>
+                </div>
+            </div>
+
+            <!-- KPI 6: Highest Win-Rate Sport -->
+            <div class="kpi-card accent-rose">
+                <div class="kpi-card-top">
+                    <span class="kpi-title">Highest Win-Rate Sport</span>
+                    <div class="kpi-icon"><i class="fas fa-bullseye"></i></div>
+                </div>
+                <div class="kpi-value" id="topWinRateGame">Gymnastics</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend positive" id="topWinRateVal">0% Win Ratio</span>
+                    <span class="kpi-meta">Peak Efficiency</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Interactive Charts Section -->
+        <main class="charts-workspace">
+            <!-- Row 1: Dual-Axis Revenue & Players Trajectory (Full Width) -->
+            <div class="chart-grid-full">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <div class="chart-eyebrow">FINANCIAL & ROSTER TRAJECTORY</div>
+                            <h2 class="chart-title">Annual Revenue & Athlete Growth Over Time (2020–2025)</h2>
+                            <p class="chart-description">Dual-axis comparison tracking annual revenue (EGP) alongside active athlete expansion</p>
+                        </div>
+                        <div class="chart-badge">
+                            <i class="fas fa-chart-line"></i> Trend Analysis
+                        </div>
+                    </div>
+                    <div id="lineChart" class="chart-canvas tall-canvas"></div>
+                </div>
+            </div>
+
+            <!-- Row 2: Column Chart (Players per Sport) & Donut Chart (Revenue Share) -->
+            <div class="chart-grid-2col">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <div class="chart-eyebrow">ATHLETE PARTICIPATION</div>
+                            <h2 class="chart-title">Players Enrolled by Sport Discipline</h2>
+                            <p class="chart-description">Click any bar to filter the dashboard by that sport discipline</p>
+                        </div>
+                        <div class="chart-badge">
+                            <i class="fas fa-chart-column"></i> Roster Size
+                        </div>
+                    </div>
+                    <div id="columnChart" class="chart-canvas"></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <div class="chart-eyebrow">REVENUE BREAKDOWN</div>
+                            <h2 class="chart-title">Income Share by Sport Discipline</h2>
+                            <p class="chart-description">Proportional revenue contribution across all club sports</p>
+                        </div>
+                        <div class="chart-badge">
+                            <i class="fas fa-chart-pie"></i> Share %
+                        </div>
+                    </div>
+                    <div id="pieChart" class="chart-canvas"></div>
+                </div>
+            </div>
+
+            <!-- Row 3: Wins vs Losses Efficiency & Branch Distribution Stacked Chart -->
+            <div class="chart-grid-2col">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <div class="chart-eyebrow">COMPETITIVE EFFICIENCY</div>
+                            <h2 class="chart-title">Matches Won vs. Lost & Win Percentage</h2>
+                            <p class="chart-description">Comparing total victories, defeats, and overall win ratio per discipline</p>
+                        </div>
+                        <div class="chart-badge">
+                            <i class="fas fa-bolt"></i> Win / Loss
+                        </div>
+                    </div>
+                    <div id="winRateChart" class="chart-canvas"></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <div class="chart-eyebrow">REGIONAL FOOTPRINT</div>
+                            <h2 class="chart-title">Athlete Distribution by Branch & Sport</h2>
+                            <p class="chart-description">Stacked breakdown comparing regional capacity across 5 branches</p>
+                        </div>
+                        <div class="chart-badge">
+                            <i class="fas fa-layer-group"></i> Regional Mix
+                        </div>
+                    </div>
+                    <div id="stackedChart" class="chart-canvas"></div>
+                </div>
+            </div>
+
+            <!-- Row 4: League Ranking Benchmark (Horizontal Bar) -->
+            <div class="chart-grid-full">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <div class="chart-eyebrow">NATIONAL STANDINGS</div>
+                            <h2 class="chart-title">Average National League Ranking by Discipline</h2>
+                            <p class="chart-description">Lower rank number indicates stronger competitive standing (#1 is Champion). Color-coded by performance tier.</p>
+                        </div>
+                        <div class="rank-legend-pills">
+                            <span class="tier-pill tier-emerald">Top Tier (#1–#6)</span>
+                            <span class="tier-pill tier-blue">Strong (#7–#10)</span>
+                            <span class="tier-pill tier-amber">Mid (#11–#14)</span>
+                            <span class="tier-pill tier-red">Lower (#15+)</span>
+                        </div>
+                    </div>
+                    <div id="barChart" class="chart-canvas medium-canvas"></div>
+                </div>
+            </div>
+
+            <!-- Row 5: Interactive Data Explorer Table -->
+            <section class="data-explorer-card">
+                <div class="explorer-header">
+                    <div>
+                        <div class="chart-eyebrow">GRANULAR RECORDS EXPLORER</div>
+                        <h2 class="chart-title">Detailed Performance & Financial Records</h2>
+                        <p class="chart-description">Inspect, search, and sort filtered branch records with automated win-rate bars and rank badges</p>
+                    </div>
+                    <div class="explorer-controls">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="tableSearchInput" placeholder="Search sport, branch, or year...">
+                        </div>
+                        <div class="record-counter" id="tableRecordCount">Showing 0 records</div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table" id="clubDataTable">
+                        <thead>
+                            <tr>
+                                <th data-sort="Year">Year <i class="fas fa-sort"></i></th>
+                                <th data-sort="Game">Sport Discipline <i class="fas fa-sort"></i></th>
+                                <th data-sort="Branch">Branch <i class="fas fa-sort"></i></th>
+                                <th data-sort="Players_Count" class="num-col">Athletes <i class="fas fa-sort"></i></th>
+                                <th data-sort="Matches_Played" class="num-col">Matches <i class="fas fa-sort"></i></th>
+                                <th data-sort="Wins" class="num-col">W / L <i class="fas fa-sort"></i></th>
+                                <th data-sort="Win_Rate">Win Rate <i class="fas fa-sort"></i></th>
+                                <th data-sort="Rank" class="num-col">National Rank <i class="fas fa-sort"></i></th>
+                                <th data-sort="Yearly_Income" class="num-col">Annual Revenue <i class="fas fa-sort"></i></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Populated via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-pagination">
+                    <div class="pagination-info" id="paginationInfo">Page 1 of 1</div>
+                    <div class="pagination-buttons">
+                        <button id="prevPageBtn" class="page-btn" disabled><i class="fas fa-chevron-left"></i> Previous</button>
+                        <button id="nextPageBtn" class="page-btn" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3><i class="fas fa-shield-halved"></i> National Club Executive BI Dashboard</h3>
+                    <p>Comprehensive sports management and financial analytics solution visualizing multi-year growth (2020–2025) across Cairo, Alexandria, Giza, Mansoura, and Assiut branches.</p>
+                </div>
+                <div class="footer-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Visualization Engine</span>
+                        <span class="meta-val">AmCharts 5 Interactive</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Dataset Coverage</span>
+                        <span class="meta-val">180 Verified Records (2020–2025)</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Last Synchronized</span>
+                        <span class="meta-val" id="updateTime">Live</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/utils.js?v=2"></script>
+    <script src="js/charts/columnChart.js?v=2"></script>
+    <script src="js/charts/lineChart.js?v=2"></script>
+    <script src="js/charts/pieChart.js?v=2"></script>
+    <script src="js/charts/barChart.js?v=2"></script>
+    <script src="js/charts/stackedChart.js?v=2"></script>
+    <script src="js/charts/winRateChart.js?v=2"></script>
+    <script src="js/main.js?v=2"></script>
+</body>
+</html>
