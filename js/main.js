@@ -28,7 +28,27 @@ async function initDashboard() {
 
         hideLoadingIndicator();
         populateFilters();
+
+        // Support URL query parameters for theme and scroll (e.g., ?theme=dark)
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            if (icon) icon.className = 'fas fa-sun';
+            if (label) label.textContent = 'Light Mode';
+        }
+        if (urlParams.get('game')) {
+            document.getElementById('gameFilter').value = urlParams.get('game');
+        }
+
         applyFilters();
+
+        if (urlParams.get('scroll')) {
+            setTimeout(() => {
+                window.scrollTo(0, parseInt(urlParams.get('scroll'), 10));
+            }, 800);
+        }
 
         const now = new Date();
         const updateEl = document.getElementById('updateTime');
